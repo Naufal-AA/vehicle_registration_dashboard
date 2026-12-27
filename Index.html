@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --navy:#14243a; --blue:#315efb; --muted:#68778b; --line:#e5eaf1; --bg:#f4f7fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:#182538; font:14px/1.45 Arial, sans-serif; }
+    .shell { max-width:1180px; margin:0 auto; padding:28px 22px 42px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; }
+    .eyebrow { color:var(--blue); font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; }
+    h1 { margin:5px 0 0; color:var(--navy); font-size:27px; letter-spacing:-.5px; }
+    .sub { color:var(--muted); margin-top:5px; }
+    .live { border:1px solid #cfe9dc; color:#18794e; background:#ecfdf3; border-radius:30px; padding:7px 12px; font-size:12px; white-space:nowrap; }
+    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+    .card { background:white; border:1px solid var(--line); border-radius:14px; padding:17px 18px; box-shadow:0 2px 8px #18253808; }
+    .card-label { color:var(--muted); font-size:12px; font-weight:600; }
+    .card-value { color:var(--navy); font-size:29px; font-weight:750; margin-top:7px; }
+    .card-mark { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; background:var(--blue); }
+    .filters { background:white; border:1px solid var(--line); border-radius:14px; padding:17px; display:grid; grid-template-columns:minmax(220px,1fr) 190px auto; gap:12px; align-items:end; margin-bottom:16px; }
+    label { display:block; color:#4b5a6d; font-size:12px; font-weight:700; margin-bottom:7px; }
+    input, select { width:100%; height:42px; border:1px solid #d8e0eb; border-radius:9px; padding:0 12px; font-size:14px; color:#182538; background:white; outline:none; }
+    input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px #315efb18; }
+    button { height:42px; border:0; border-radius:9px; padding:0 17px; color:white; background:var(--navy); font-weight:700; cursor:pointer; }
+    button:hover { background:#243d60; }
+    .table-wrap { background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 2px 8px #18253808; }
+    .table-head { padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); }
+    h2 { margin:0; color:var(--navy); font-size:16px; }
+    .count { color:var(--muted); font-size:12px; }
+    .scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:790px; }
+    th { text-align:left; background:#f8fafd; color:#637187; font-size:11px; letter-spacing:.5px; text-transform:uppercase; padding:12px 14px; }
+    td { padding:13px 14px; border-top:1px solid #edf1f6; vertical-align:middle; }
+    tr:hover td { background:#fbfcff; }
+    .owner { font-weight:700; color:#1d2c40; }
+    .muted { color:var(--muted); font-size:12px; margin-top:3px; }
+    .plate { display:inline-block; border:1px solid #cbd5e1; background:#f8fafc; color:#1e293b; padding:5px 8px; border-radius:6px; font-weight:700; letter-spacing:.4px; white-space:nowrap; }
+    .tag { display:inline-block; border-radius:20px; padding:4px 9px; font-size:11px; font-weight:700; }
+    .Bike { color:#2454ce; background:#edf3ff; }
+    .Scooter { color:#087a58; background:#e8f8f1; }
+    .Car { color:#7842bd; background:#f3edff; }
+    .empty { text-align:center; color:var(--muted); padding:35px 12px; }
+    .foot { color:#7b8798; font-size:11px; margin-top:13px; }
+    .error { color:#b42318; background:#fff1f0; padding:12px; border-radius:9px; margin-bottom:14px; display:none; }
+    @media(max-width:720px) {
+      .shell { padding:20px 13px 30px; }
+      header { align-items:flex-start; }
+      h1 { font-size:22px; }
+      .cards { grid-template-columns:repeat(2,1fr); gap:10px; }
+      .card { padding:14px; }
+      .card-value { font-size:25px; }
+      .filters { grid-template-columns:1fr; }
+      .live { font-size:10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">Resident &amp; vehicle management</div>
+        <h1>Vehicle Registration</h1>
+        <div class="sub">Search and manage registered resident vehicles</div>
+      </div>
+      <div class="live">● Connected to response sheet</div>
+    </header>
+
+    <div id="error" class="error"></div>
+
+    <section class="cards">
+      <div class="card"><div class="card-label">TOTAL VEHICLES</div><div class="card-value" id="total">—</div></div>
+      <div class="card"><div class="card-label"><span class="card-mark"></span>BIKES</div><div class="card-value" id="bikes">—</div></div>
+      <div class="card"><div class="card-label"><span class="card-mark" style="background:#0ca678"></span>SCOOTERS</div><div class="card-value" id="scooters">—</div></div>
+      <div class="card"><div class="card-label"><span class="card-mark" style="background:#8b5cf6"></span>CARS</div><div class="card-value" id="cars">—</div></div>
+    </section>
+
+    <section class="filters">
+      <div>
+        <label for="search">SEARCH BY REGISTRATION, ROOM, CONTACT OR NAME</label>
+        <input id="search" type="search" placeholder="e.g. KL46A0321, 105, 7736478312" oninput="render()">
+      </div>
+      <div>
+        <label for="type">VEHICLE TYPE</label>
+        <select id="type" onchange="render()">
+          <option value="">All vehicle types</option>
+          <option>Bike</option><option>Scooter</option><option>Car</option><option>Other</option>
+        </select>
+      </div>
+      <button onclick="resetFilters()">Clear filters</button>
+    </section>
+
+    <section class="table-wrap">
+      <div class="table-head">
+        <h2>Registered vehicles</h2>
+        <div class="count" id="resultCount">Loading records…</div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>Vehicle type</th><th>Registration number</th><th>Resident</th><th>Room</th><th>Vehicle model</th><th>Contact</th><th>Alternate contact</th>
+          </tr></thead>
+          <tbody id="results"><tr><td colspan="7" class="empty">Loading vehicle records…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="foot" id="updated">Data is read from the Google Form response sheet. Refreshes automatically every 60 seconds.</div>
+  </main>
+
+  <script>
+    let records = [];
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function loadData() {
+      google.script.run.withSuccessHandler(data => {
+        records = data.records || [];
+        document.getElementById('total').textContent = data.totals.all;
+        document.getElementById('bikes').textContent = data.totals.bike;
+        document.getElementById('scooters').textContent = data.totals.scooter;
+        document.getElementById('cars').textContent = data.totals.car;
+        document.getElementById('error').style.display = 'none';
+        document.getElementById('updated').textContent = 'Last refreshed: ' + new Date(data.updatedAt).toLocaleString() + ' · Automatically refreshes every 60 seconds.';
+        render();
+      }).withFailureHandler(err => {
+        const box = document.getElementById('error');
+        box.textContent = err && err.message ? err.message : String(err);
+        box.style.display = 'block';
+        document.getElementById('results').innerHTML = '<tr><td colspan="7" class="empty">Unable to load records. Check the response tab name and script permissions.</td></tr>';
+      }).getDashboardData();
+    }
+    function render() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const type = document.getElementById('type').value;
+      const found = records.filter(r => {
+        const text = [r.type,r.owner,r.room,r.model,r.registration,r.contact,r.alternate].join(' ').toLowerCase();
+        return (!q || text.includes(q)) && (!type || r.type === type);
+      });
+      document.getElementById('resultCount').textContent = found.length + ' of ' + records.length + ' vehicles';
+      const tbody = document.getElementById('results');
+      if (!found.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">No matching vehicle records found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = found.map(r => `<tr>
+        <td><span class="tag ${escapeHtml(r.type)}">${escapeHtml(r.type)}</span></td>
+        <td><span class="plate">${escapeHtml(r.registration)}</span></td>
+        <td><div class="owner">${escapeHtml(r.owner)}</div></td>
+        <td>${escapeHtml(r.room)}</td>
+        <td>${escapeHtml(r.model)}</td>
+        <td>${escapeHtml(r.contact)}</td>
+        <td>${escapeHtml(r.alternate || '—')}</td>
+      </tr>`).join('');
+    }
+    function resetFilters() {
+      document.getElementById('search').value = '';
+      document.getElementById('type').value = '';
+      render();
+    }
+    loadData();
+    setInterval(loadData, 60000);
+  </script>
+</body>
+</html>
